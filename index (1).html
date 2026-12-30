@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlockMart — Checkout Simulator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--ink:#17231d;--green:#4c9a50;--lime:#a8d66d;--cream:#f2f0df;--wood:#8b5a35;--dark:#17211d}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#25342b;color:#f6f5e8;font-family:Inter,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,#172820aa,#172820dd),repeating-linear-gradient(0deg,#314a37 0 32px,#2a4031 32px 64px),repeating-linear-gradient(90deg,transparent 0 32px,#ffffff08 32px 64px)}
+header{height:74px;padding:0 24px;display:flex;align-items:center;justify-content:space-between;background:#111b17;border-bottom:4px solid #547f45;box-shadow:0 5px 0 #0005}
+.brand{font-family:'Press Start 2P';font-size:15px;color:#c5f28a;text-shadow:3px 3px #31532d}.brand small{display:block;font:10px Inter;color:#aab9a6;margin-top:8px;letter-spacing:2px}
+.badge{background:#26382c;border:1px solid #5b8251;padding:9px 13px;border-radius:6px;font-size:12px;color:#c8e8b3}
+main{max-width:1300px;margin:24px auto;padding:0 18px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+.panel{background:#e8e5d1;color:#253127;border:4px solid #344d37;box-shadow:7px 7px 0 #0005;border-radius:4px;overflow:hidden}
+.panel-title{background:#395c3b;color:#f4f4dc;padding:14px 16px;font-family:'Press Start 2P';font-size:11px;display:flex;justify-content:space-between;align-items:center}
+.panel-body{padding:16px}
+.search{width:100%;padding:12px;border:2px solid #a9ae91;background:#f8f6e8;border-radius:4px;font-size:14px;margin-bottom:14px;outline:none}
+.categories{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px}
+.categories button{background:#d0d5b9;color:#34452f;border:2px solid #879777;padding:8px 11px;border-radius:3px;font-weight:800;font-size:11px}
+.categories button.active{background:#547d45;color:white;border-color:#31542f}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.product{background:#f7f5e8;border:2px solid #c1c5a9;padding:12px 8px;text-align:center;border-radius:4px;cursor:pointer;transition:.12s;min-height:135px;color:#27342a}
+.product:hover{transform:translateY(-2px);border-color:#5b914d;box-shadow:0 4px 0 #a9b79b}
+.emoji{font-size:33px;display:block;margin-bottom:8px;filter:drop-shadow(2px 3px #0002)}
+.product b{font-size:12px;display:block}.product small{display:block;color:#61705a;margin-top:5px}.add{display:inline-block;margin-top:8px;background:#568447;color:white;padding:5px 9px;border-radius:3px;font-size:10px;font-weight:800}
+.rightcol{display:flex;flex-direction:column;gap:18px}
+.cartline{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid #c8c9b3;font-size:13px}
+.qty{display:flex;align-items:center;gap:6px}.qty button{border:0;background:#cbd6b8;color:#28432a;width:23px;height:23px;border-radius:3px;font-weight:900;cursor:pointer}
+.remove{border:0;background:transparent;color:#a34b3f;cursor:pointer;font-weight:800}
+.empty{text-align:center;padding:30px 5px;color:#7a846e;font-size:13px}
+.totalrow{display:flex;justify-content:space-between;padding:9px 0;color:#52604c;font-size:13px}.grand{border-top:2px solid #aeb69b;padding-top:13px;margin-top:5px;font-weight:900;font-size:20px;color:#263a29}
+.checkout{width:100%;padding:14px;background:#3e783e;color:#fff;border:0;border-bottom:4px solid #234c2b;border-radius:3px;font-weight:900;letter-spacing:.5px;cursor:pointer;margin-top:12px}
+.checkout:disabled{opacity:.45;cursor:not-allowed}
+.counter{margin-top:16px;background:#2c382e;color:#e9eedb;border:4px solid #705032;padding:14px;box-shadow:inset 0 0 0 3px #a67b4c}
+.counter h3{margin:0 0 8px;font-family:'Press Start 2P';font-size:10px;color:#d9ee9a}
+.counter p{margin:0;color:#bdcbb7;font-size:11px;line-height:1.5}
+.terminal{margin-top:12px;background:linear-gradient(145deg,#34413c,#111b18);border:4px solid #66746b;border-radius:12px;padding:14px;color:#f5f6e9;max-width:330px;margin-left:auto;margin-right:auto;box-shadow:0 8px 0 #0004}
+.screen{background:#b6d6a0;color:#203b27;border:4px solid #101a15;border-radius:5px;padding:12px;text-align:center;font-family:'Press Start 2P';font-size:9px;line-height:1.8;min-height:80px}
+.terminal-label{text-align:center;font-size:10px;letter-spacing:2px;color:#b9c9b7;margin:8px 0}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px auto 0;max-width:220px}
+.keypad button{padding:11px 4px;background:#5a625d;border:0;border-bottom:3px solid #202923;border-radius:5px;color:white;font-weight:900;cursor:pointer}
+.keypad .clear{background:#a64d3e}.keypad .enter{background:#4b914d}
+.pinrow{display:flex;justify-content:center;gap:9px;margin:12px}.pin-dot{width:9px;height:9px;border-radius:50%;background:#62775c}.pin-dot.filled{background:#d7f0a8}
+.notice{font-size:11px;color:#78836f;line-height:1.45;margin-top:12px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101b15;color:white;padding:12px 18px;border:2px solid #7ba35e;border-radius:5px;box-shadow:0 6px 20px #0006;display:none;font-size:13px;z-index:10}
+.receipt{white-space:pre-line;background:#fffef3;color:#26372a;border:2px dashed #9ca68c;padding:14px;margin-top:12px;font:12px/1.6 monospace;display:none}
+@media(max-width:850px){main{grid-template-columns:1fr}.products{grid-template-columns:repeat(2,minmax(0,1fr))}header{padding:0 13px}.brand{font-size:11px}.badge{font-size:10px}}
+</style></head>
+<body>
+<header><div class="brand">BLOCKMART<small>PIXEL TOWN MARKET · CHECKOUT 01</small></div><div class="badge">🟢 STORE OPEN &nbsp;|&nbsp; SIMULATION MODE</div></header>
+<main>
+<section class="panel">
+ <div class="panel-title"><span>▣ PRODUCT SHELVES</span><span id="itemCount">0 ITEMS</span></div>
+ <div class="panel-body">
+  <input id="search" class="search" placeholder="Search products...">
+  <div class="categories" id="categories">
+   <button class="active" data-cat="All">ALL</button><button data-cat="Food">FOOD</button><button data-cat="Drinks">DRINKS</button><button data-cat="Blocks">BLOCKS</button><button data-cat="Tools">TOOLS</button><button data-cat="Other">OTHER</button>
+  </div>
+  <div class="products" id="products"></div>
+ </div>
+</section>
+<div class="rightcol">
+ <section class="panel">
+  <div class="panel-title"><span>▤ CUSTOMER BASKET</span><span id="cartCount">0</span></div>
+  <div class="panel-body"><div id="cart"><div class="empty">Basket is empty.<br>Tap a product to add it.</div></div>
+   <div class="totalrow"><span>Subtotal</span><b id="subtotal">€0.00</b></div>
+   <div class="totalrow"><span>Tax (included)</span><b id="tax">€0.00</b></div>
+   <div class="totalrow grand"><span>TOTAL</span><span id="total">€0.00</span></div>
+   <button class="checkout" id="checkout" disabled>PAY BY CARD →</button>
+   <div id="receipt" class="receipt"></div>
+  </div>
+ </section>
+ <section class="panel">
+  <div class="panel-title"><span>▣ CARD TERMINAL</span><span>POS-01</span></div>
+  <div class="panel-body">
+   <div class="terminal">
+    <div class="screen" id="terminalScreen">BLOCKMART POS<br>READY FOR PAYMENT<br>SIMULATION ONLY</div>
+    <div class="terminal-label">CARD PIN · DEMO TERMINAL</div>
+    <div class="pinrow" id="pinDots"><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i></div>
+    <div class="keypad">
+     <button data-n="1">1</button><button data-n="2">2</button><button data-n="3">3</button>
+     <button data-n="4">4</button><button data-n="5">5</button><button data-n="6">6</button>
+     <button data-n="7">7</button><button data-n="8">8</button><button data-n="9">9</button>
+     <button class="clear" id="clear">CLR</button><button data-n="0">0</button><button class="enter" id="confirm">OK</button>
+    </div>
+   </div>
+   <p class="notice">This is a fictional checkout game. No real bank card, payment network or money is used. Demo PIN is <b>2010</b>. Enter it only after pressing “Pay by card”.</p>
+  </div>
+ </section>
+ <div class="counter"><h3>▰ CASHIER COUNTER</h3><p>Welcome to BlockMart! Add products from the shelves, adjust quantities in the basket, then run the pretend card-terminal checkout.</p></div>
+</div>
+</main><div class="toast" id="toast"></div>
+<script>
+const catalog=[
+{id:1,n:'Golden Apple',e:'🍎',p:2.5,c:'Food'},{id:2,n:'Bread Loaf',e:'🍞',p:1.8,c:'Food'},{id:3,n:'Steak',e:'🥩',p:4.2,c:'Food'},{id:4,n:'Cookie',e:'🍪',p:.9,c:'Food'},{id:5,n:'Carrot',e:'🥕',p:.65,c:'Food'},{id:6,n:'Cake',e:'🎂',p:5.5,c:'Food'},
+{id:7,n:'Water Bottle',e:'🧴',p:1.2,c:'Drinks'},{id:8,n:'Potion Drink',e:'🧪',p:3.4,c:'Drinks'},{id:9,n:'Milk',e:'🥛',p:1.6,c:'Drinks'},{id:10,n:'Berry Juice',e:'🧃',p:2.1,c:'Drinks'},
+{id:11,n:'Grass Block',e:'🟩',p:1.5,c:'Blocks'},{id:12,n:'Oak Planks',e:'🪵',p:2.2,c:'Blocks'},{id:13,n:'Diamond Block',e:'💎',p:35,c:'Blocks'},{id:14,n:'Stone Bricks',e:'🧱',p:3.1,c:'Blocks'},
+{id:15,n:'Iron Pickaxe',e:'⛏️',p:12,c:'Tools'},{id:16,n:'Diamond Sword',e:'⚔️',p:28,c:'Tools'},{id:17,n:'Torch',e:'🔦',p:1.1,c:'Tools'},{id:18,n:'Shield',e:'🛡️',p:9.5,c:'Tools'},
+{id:19,n:'Book',e:'📘',p:3.3,c:'Other'},{id:20,n:'Emerald',e:'🟢',p:18,c:'Other'},{id:21,n:'Chest',e:'🧰',p:7.5,c:'Other'},{id:22,n:'Flower',e:'🌼',p:1.4,c:'Other'}
+];
+let cart={},category='All',pin='',paymentReady=false;
+const $=id=>document.getElementById(id), euro=n=>'€'+n.toFixed(2);
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function renderProducts(){let q=$('search').value.toLowerCase();$('products').innerHTML='';catalog.filter(x=>(category==='All'||x.c===category)&&(x.n.toLowerCase().includes(q))).forEach(x=>{let d=document.createElement('button');d.className='product';d.innerHTML=`<span class="emoji">${x.e}</span><b>${x.n}</b><small>${euro(x.p)}</small><span class="add">+ ADD ITEM</span>`;d.onclick=()=>{cart[x.id]=(cart[x.id]||0)+1;renderCart();toast(x.n+' added to basket')};$('products').append(d)})}
+function renderCart(){let entries=Object.entries(cart);let qty=entries.reduce((a,[,v])=>a+v,0),sum=entries.reduce((a,[id,n])=>a+catalog.find(x=>x.id==id).p*n,0);$('itemCount').textContent=qty+' ITEMS';$('cartCount').textContent=qty;$('subtotal').textContent=euro(sum);$('tax').textContent=euro(0);$('total').textContent=euro(sum);$('checkout').disabled=!qty;
+ if(!entries.length){$('cart').innerHTML='<div class="empty">Basket is empty.<br>Tap a product to add it.</div>'}else{$('cart').innerHTML='';entries.forEach(([id,n])=>{let x=catalog.find(v=>v.id==id),row=document.createElement('div');row.className='cartline';row.innerHTML=`<div><b>${x.e} ${x.n}</b><br><small>${euro(x.p)} each</small></div><div class="qty"><button data-act="minus">−</button><b>${n}</b><button data-act="plus">+</button></div><button class="remove">✕</button>`;row.querySelector('[data-act=minus]').onclick=()=>{cart[id]--;if(cart[id]<=0)delete cart[id];renderCart()};row.querySelector('[data-act=plus]').onclick=()=>{cart[id]++;renderCart()};row.querySelector('.remove').onclick=()=>{delete cart[id];renderCart()};$('cart').append(row)})}
+}
+function setScreen(a,b=''){ $('terminalScreen').innerHTML=a+(b?'<br>'+b:'') }
+function resetPin(){pin='';$('pinDots').querySelectorAll('i').forEach(x=>x.classList.remove('filled'))}
+function updateDots(){$('pinDots').querySelectorAll('i').forEach((x,i)=>x.classList.toggle('filled',i<pin.length))}
+document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
+$('search').oninput=renderProducts;
+$('checkout').onclick=()=>{if(!Object.keys(cart).length)return;paymentReady=true;resetPin();setScreen('AMOUNT DUE', $('total').textContent+' · ENTER PIN');toast('Card terminal ready — enter demo PIN')};
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(!paymentReady){toast('Press PAY BY CARD first');return}if(pin.length<4){pin+=b.dataset.n;updateDots()}});
+$('clear').onclick=()=>{resetPin();if(paymentReady)setScreen('ENTER PIN','TRY AGAIN')};
+$('confirm').onclick=()=>{if(!paymentReady){toast('Start a card payment first');return}if(pin.length!==4){toast('Enter 4 digits');return}if(pin!=='2010'){setScreen('PIN INCORRECT','TRY AGAIN');resetPin();return}
+ let total=Object.entries(cart).reduce((a,[id,n])=>a+catalog.find(x=>x.id==id).p*n,0);setScreen('PAYMENT APPROVED','THANK YOU!');let lines=Object.entries(cart).map(([id,n])=>{let x=catalog.find(v=>v.id==id);return `${x.n} x${n}  ${euro(x.p*n)}`}).join('\\n');$('receipt').style.display='block';$('receipt').textContent=`BLOCKMART — CUSTOMER RECEIPT\\n------------------------------\\n${lines}\\n------------------------------\\nTOTAL: ${euro(total)}\\nCARD: DEMO / SIMULATED\\nSTATUS: APPROVED\\nThank you for shopping!`;cart={};renderCart();paymentReady=false;resetPin();toast('Demo payment approved!')};
+renderProducts();renderCart();
+</script></body></html>
